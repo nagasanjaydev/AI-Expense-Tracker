@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Expense Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="container">
+        <header class="page-header">
+            <div>
+                <h1>AI Expense Tracker</h1>
+                <p class="subtitle">Track daily expenses, manage monthly budgets, and get AI spending insights.</p>
+            </div>
+        </header>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+        <div class="forms-grid">
+            <!-- ADD / EDIT EXPENSE -->
+            <section class="panel" aria-labelledby="expense-form-heading">
+                <h2 id="expense-form-heading">Add Expense</h2>
+
+                <form id="expenseForm" aria-labelledby="expense-form-heading" novalidate>
+                    <div class="field">
+                        <label for="amount">Amount (₹) <span aria-hidden="true">*</span></label>
+                        <input
+                            type="number"
+                            id="amount"
+                            name="amount"
+                            step="0.01"
+                            min="0.01"
+                            inputmode="decimal"
+                            placeholder="e.g. 250.00"
+                            data-error="amount-error"
+                            aria-invalid="false"
+                            required
+                        >
+                        <div id="amount-error" class="error-msg">Please enter an amount greater than 0.</div>
+                    </div>
+
+                    <div class="field">
+                        <label for="category">Category <span aria-hidden="true">*</span></label>
+                        <select
+                            id="category"
+                            name="category"
+                            data-error="category-error"
+                            aria-invalid="false"
+                            required
+                        >
+                            <option value="">Select category</option>
+                            <option value="Food">Food</option>
+                            <option value="Transport">Transport</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Education">Education</option>
+                            <option value="Bills">Bills</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <div id="category-error" class="error-msg">Please select an expense category.</div>
+                    </div>
+
+                    <div class="field">
+                        <label for="description">Description <span aria-hidden="true">*</span></label>
+                        <input
+                            type="text"
+                            id="description"
+                            name="description"
+                            maxlength="500"
+                            placeholder="e.g. Lunch, bus ticket"
+                            data-error="description-error"
+                            aria-invalid="false"
+                            required
+                        >
+                        <div id="description-error" class="error-msg">Please enter a brief description.</div>
+                    </div>
+
+                    <div class="field">
+                        <label for="date">Date <span aria-hidden="true">*</span></label>
+                        <input
+                            type="date"
+                            id="date"
+                            name="date"
+                            data-error="date-error"
+                            aria-invalid="false"
+                            required
+                        >
+                        <div id="date-error" class="error-msg">Please choose a valid expense date.</div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" id="expenseSubmitBtn" class="btn-primary">Add Expense</button>
+                        <button type="button" id="cancelEditBtn" class="btn-secondary" hidden>Cancel Edit</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- MONTHLY BUDGET -->
+            <section class="panel" aria-labelledby="budget-form-heading">
+                <h2 id="budget-form-heading">Monthly Budget</h2>
+
+                <form id="budgetForm" aria-labelledby="budget-form-heading" novalidate>
+                    <div class="field">
+                        <label for="budgetMonth">Month <span aria-hidden="true">*</span></label>
+                        <input
+                            type="month"
+                            id="budgetMonth"
+                            name="month"
+                            data-error="budget-month-error"
+                            aria-invalid="false"
+                            required
+                        >
+                        <div id="budget-month-error" class="error-msg">Please choose a valid month.</div>
+                    </div>
+
+                    <div class="field">
+                        <label for="budgetAmountInput">Budget Amount (₹) <span aria-hidden="true">*</span></label>
+                        <input
+                            type="number"
+                            id="budgetAmountInput"
+                            name="amount"
+                            step="0.01"
+                            min="0.01"
+                            inputmode="decimal"
+                            placeholder="e.g. 10000"
+                            data-error="budget-amount-error"
+                            aria-invalid="false"
+                            required
+                        >
+                        <div id="budget-amount-error" class="error-msg">Please enter a budget amount greater than 0.</div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" id="budgetSubmitBtn" class="btn-primary">Save Budget</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+
+        <!-- BUDGET & SPENDING SUMMARY -->
+        <section class="section-block" aria-labelledby="summary-heading">
+            <div class="section-header">
+                <h2 id="summary-heading">Budget &amp; Spending Overview</h2>
+                <span id="budgetMonthLabel" class="month-pill">Current Month</span>
+            </div>
+
+            <div class="budget-container">
+                <div class="budget-card">
+                    <h3>Monthly Budget</h3>
+                    <p id="budgetAmount" class="metric">₹0</p>
+                </div>
+
+                <div class="budget-card">
+                    <h3>Monthly Spent</h3>
+                    <p id="spentAmount" class="metric">₹0</p>
+                </div>
+
+                <div class="budget-card">
+                    <h3>Remaining</h3>
+                    <p id="remainingAmount" class="metric">₹0</p>
+                </div>
+
+                <div class="budget-card">
+                    <h3>All-Time Total</h3>
+                    <p id="totalSpending" class="metric">₹0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI INSIGHTS -->
+        <section class="section-block" aria-labelledby="ai-heading">
+            <div class="section-header">
+                <h2 id="ai-heading">AI Spending Insights</h2>
+                <button type="button" id="refreshInsightBtn" class="btn-secondary">Refresh Insight</button>
+            </div>
+
+            <div class="insight-card">
+                <p id="aiInsight" class="insight-text">Loading AI insight...</p>
+            </div>
+        </section>
+
+        <!-- ANALYTICS -->
+        <section class="analytics-grid" aria-label="Spending Breakdown">
+            <div class="panel">
+                <h3>Category Spending</h3>
+                <div class="chart-wrapper">
+                    <canvas id="categoryChart" width="420" height="240" role="img" aria-label="Category spending bar chart"></canvas>
+                </div>
+                <div id="categorySpending" class="breakdown-list"></div>
+            </div>
+
+            <div class="panel">
+                <h3>Monthly Spending</h3>
+                <div id="monthlySpending" class="breakdown-list"></div>
+            </div>
+        </section>
+
+        <!-- RECENT EXPENSES -->
+        <section class="section-block" aria-labelledby="recent-expenses-heading">
+            <div class="section-header">
+                <h2 id="recent-expenses-heading">Recent Expenses</h2>
+                <search>
+                    <form id="filterForm" class="filter-form">
+                        <label for="filterMonth">Filter by month</label>
+                        <input type="month" id="filterMonth" name="filterMonth">
+                        <button type="button" id="clearFilterBtn" class="btn-secondary">Show All</button>
+                    </form>
+                </search>
+            </div>
+
+            <div tabindex="0" role="region" aria-labelledby="recent-expenses-heading" class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="expenseTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
